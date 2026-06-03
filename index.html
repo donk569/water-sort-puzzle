@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>水排序谜题 - Water Sort Puzzle</title>
+  <meta name="description" content="轻柔治愈的倒水解谜小游戏">
+  <meta name="theme-color" content="#3a8ab0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="水排序谜题">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Main Menu Screen -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="main-menu">
+      <div id="menu-bg-layer"></div>
+      <div id="menu-content">
+        <div id="menu-bubbles">
+          <span class="bubble b1"></span>
+          <span class="bubble b2"></span>
+          <span class="bubble b3"></span>
+          <span class="bubble b4"></span>
+          <span class="bubble b5"></span>
+          <span class="bubble b6"></span>
+        </div>
+        <h1 id="game-title">💧 水排序谜题</h1>
+        <p id="game-subtitle">Water Sort Puzzle</p>
+        <div id="menu-buttons">
+          <button id="btn-start" class="menu-btn primary">▶ 开始游戏</button>
+          <button id="btn-instructions" class="menu-btn">📖 游戏说明</button>
+          <button id="btn-log-menu" class="menu-btn">📊 通关日志</button>
+        </div>
+        <p id="menu-footer">轻柔治愈 · 解压益智</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Instructions Modal -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="instructions-modal" class="modal" style="display:none;">
+      <div class="modal-content instructions-content">
+        <h2>📖 游戏说明</h2>
+        <div class="instructions-body">
+          <div class="instruction-step">
+            <span class="step-num">1</span>
+            <p><b>点击</b>一支装有液体的试管将其<b>选中</b>（试管会上浮并发光）</p>
+          </div>
+          <div class="instruction-step">
+            <span class="step-num">2</span>
+            <p>再<b>点击</b>另一支试管，将选中的液体<b>倒入</b>目标试管</p>
+          </div>
+          <div class="instruction-step">
+            <span class="step-num">3</span>
+            <p>只有<b>顶层颜色相同</b>或<b>目标为空</b>时才能倒入</p>
+          </div>
+          <div class="instruction-step">
+            <span class="step-num">4</span>
+            <p>将所有液体按颜色<b>完全分开</b>（每管一种颜色）即可<b>通关</b>！</p>
+          </div>
+        </div>
+        <div class="instructions-tips">
+          <p>💡 <b>提示：</b>善用空试管作为临时容器 | 点击 ↩ 或 Ctrl+Z 撤销</p>
+        </div>
+        <button id="btn-instructions-close" class="menu-btn primary">我知道了</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Completion Log Modal -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="log-modal" class="modal" style="display:none;">
+      <div class="modal-content log-content">
+        <h2>📊 通关日志</h2>
+        <div id="log-table-wrap">
+          <table id="log-table">
+            <thead>
+              <tr><th>关卡</th><th>名称</th><th>最佳步数</th><th>状态</th></tr>
+            </thead>
+            <tbody id="log-tbody"></tbody>
+          </table>
+        </div>
+        <p id="log-empty" style="display:none;color:#888;">暂无通关记录，快去挑战吧！</p>
+        <button id="btn-log-close" class="menu-btn primary">关闭</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Level Select Screen -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="level-select" style="display:none;">
+      <div id="select-header">
+        <button id="btn-select-back" class="btn-small">← 主菜单</button>
+        <h1>🗺️ 选择关卡</h1>
+        <button id="btn-select-log" class="btn-small">📊 日志</button>
+      </div>
+      <div id="level-grid"></div>
+      <div id="select-footer">
+        <button id="btn-reset-all" class="btn-danger">🔄 重置所有关卡</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Game Screen -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="game-screen" style="display:none;">
+      <div id="game-header">
+        <button id="btn-back" class="btn-small">← 选关</button>
+        <span id="level-name">第1关</span>
+        <span id="move-count">步数: 0</span>
+        <button id="btn-undo" class="btn-small" disabled>↩ 撤销</button>
+      </div>
+      <canvas id="game-canvas"></canvas>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Victory Modal -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="victory-modal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <h2>🎉 通关!</h2>
+        <p id="victory-moves"></p>
+        <p id="victory-best"></p>
+        <button id="btn-next-level">下一关 →</button>
+        <button id="btn-retry" class="btn-secondary">🔄 重玩本关</button>
+        <button id="btn-level-select" class="btn-secondary">返回选关</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Reset Confirmation Modal -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="reset-confirm-modal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <h2>⚠️ 确认重置</h2>
+        <p>将清除所有关卡进度和通关记录，此操作不可撤销。</p>
+        <button id="btn-reset-confirm" class="btn-danger">确认重置</button>
+        <button id="btn-reset-cancel" class="btn-secondary">取消</button>
+      </div>
+    </div>
+  </div>
+  <script src="game.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
